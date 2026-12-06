@@ -1,0 +1,121 @@
+<header>
+  <h1>RaceServer <span>Device mapping</span></h1>
+  @if (info(); as i) {
+    <small title="{{ i.fullName }}">v{{ i.version }}</small>
+  }
+</header>
+
+<main>
+  @if (error()) {
+    <div class="banner error" role="alert">
+      {{ error() }} <button class="link" (click)="dismiss()">dismiss</button>
+    </div>
+  } @else if (message()) {
+    <div class="banner ok" role="status">
+      {{ message() }} <button class="link" (click)="dismiss()">dismiss</button>
+    </div>
+  }
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Mapping</h2>
+      <div class="actions">
+        <button (click)="loadMapping()" [disabled]="busy()">Refresh</button>
+        <button class="danger-outline" (click)="reset()" [disabled]="busy()"
+                title="Discard runtime changes and reload from appsettings.json">Reset to appsettings</button>
+      </div>
+    </div>
+    <p class="hint">
+      Commands sent to the <b>virtual device</b> (<code>robot/cmnd/&lt;virtual&gt;/…</code>) are forwarded to the <b>robot</b>,
+      status of the robot (<code>robot/stat/&lt;robot&gt;/…</code>) is forwarded back. Changes take effect immediately
+      but are not written to appsettings.json.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Virtual device</th>
+          <th></th>
+          <th>Robot</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of sortedMapping(); track m.from) {
+          <tr [class.dirty]="isDirty(m)">
+            <td><span class="dot" [class.on]="isOnline(m.from)"></span>{{ m.from }}</td>
+            <td class="arrow">→</td>
+            <td>
+              <span class="dot" [class.on]="isOnline(m.to)"></span>
+              <input [(ngModel)]="drafts[m.from]" list="to-devices" [attr.aria-label]="'Robot for ' + m.from"
+                     (keyup.enter)="isDirty(m) && save(m)" (keyup.escape)="revert(m)">
+              @if (isDirty(m) && conflicts(m.from, drafts[m.from]); as c) {
+                <div class="warn">{{ c }}</div>
+              }
+            </td>
+            <td class="row-actions">
+              @if (isDirty(m)) {
+                <button class="primary" (click)="save(m)" [disabled]="busy()">Save</button>
+                <button (click)="revert(m)">Undo</button>
+              } @else {
+                <button class="danger-outline" (click)="remove(m)" [disabled]="busy()">Remove</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="empty">No mappings defined.</td></tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><input [(ngModel)]="newFrom" list="from-devices" placeholder="Virtual device" aria-label="New virtual device"></td>
+          <td class="arrow">→</td>
+          <td>
+            <input [(ngModel)]="newTo" list="to-devices" placeholder="Robot" aria-label="New robot"
+                   (keyup.enter)="add()">
+            @if (conflicts(newFrom, newTo); as c) {
+              <div class="warn">{{ c }}</div>
+            }
+          </td>
+          <td class="row-actions">
+            <button class="primary" (click)="add()" [disabled]="busy() || !newFrom.trim() || !newTo.trim()">Add</button>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Devices seen on MQTT</h2>
+      <small>refreshed every 5 s</small>
+    </div>
+    @if (devices().length) {
+      <ul class="devices">
+        @for (d of devices(); track d.name) {
+          <li>
+            <span class="dot" [class.on]="isOnline(d.name)"></span>
+            <b>{{ d.name }}</b>
+            @if (d.isVirtual) {
+              <span class="tag">virtual</span>
+            }
+            <small>{{ ago(d.lastSeen) }}</small>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">No devices seen yet (since server start).</p>
+    }
+  </section>
+</main>
+
+<datalist id="from-devices">
+  @for (n of fromSuggestions(); track n) {
+    <option [value]="n"></option>
+  }
+</datalist>
+<datalist id="to-devices">
+  @for (n of toSuggestions(); track n) {
+    <option [value]="n"></option>
+  }
+</datalist>

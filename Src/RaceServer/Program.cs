@@ -49,6 +49,10 @@ app.UseCors(b => b.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin());
 
 app.UseHttpsRedirection();
 
+// Angular client (ClientApp, built into wwwroot)
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 static Info Info()
 {
     var ass     = Assembly.GetExecutingAssembly();
@@ -65,6 +69,7 @@ static Info Info()
 
 const string InfoTag    = "Info";
 const string MappingTag = "Mapping";
+const string DeviceTag  = "Device";
 
 app.MapGet("/api/info",           () => Info()).WithTags(InfoTag);
 app.MapGet("/api/info/version",   () => Info().Version.ToString()).WithTags(InfoTag);
@@ -72,8 +77,27 @@ app.MapGet("/api/info/name",      () => Info().Name).WithTags(InfoTag);
 app.MapGet("/api/info/fullname",  () => Info().FullName).WithTags(InfoTag);
 app.MapGet("/api/info/copyright", () => Info().Copyright).WithTags(InfoTag);
 
-app.MapGet("/api/mapping", (IMqttService     service) => ((IMappingService)service).GetMapping().Select(x => new Tuple<string,string>(x.from,x.to))).WithTags(MappingTag);
+app.MapGet("/api/mapping", (IMqttService service) => ((IMappingService)service).GetMapping().Select(x => new MappingEntry(x.from, x.to))).WithTags(MappingTag);
 app.MapDelete("/api/mapping/{from}", (string from, IMqttService service) => ((IMappingService)service).RemoveMapping(from)).WithTags(MappingTag);
-app.MapPut("/api/mapping/{from}", (string from, string to, IMqttService service) => ((IMappingService)service).UpdateMapping(from,to)).WithTags(MappingTag);
+app.MapPut("/api/mapping/{from}", (string from, string to, IMqttService service) =>
+{
+    from = from.Trim();
+    to   = to.Trim();
+    if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to))
+    {
+        return Results.BadRequest("'from' and 'to' must not be empty");
+    }
+
+    if (string.Equals(from, to, StringComparison.Ordinal))
+    {
+        return Results.BadRequest("a device cannot be mapped to itself");
+    }
+
+    ((IMappingService)service).UpdateMapping(from, to);
+    return Results.Ok();
+}).WithTags(MappingTag);
+app.MapPost("/api/mapping/reset", (IMqttService service) => ((IMappingService)service).ResetMapping()).WithTags(MappingTag);
+
+app.MapGet("/api/devices", (IMqttService service) => ((IMappingService)service).GetDevices()).WithTags(DeviceTag);
 
 await app.RunAsync();
