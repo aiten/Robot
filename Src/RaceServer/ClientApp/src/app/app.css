@@ -1,0 +1,165 @@
+:host {
+  display: block;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 8px 0;
+}
+
+h1 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.actions, .row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+th, td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+td {
+  line-height: 32px;
+}
+
+tfoot td {
+  border-bottom: none;
+  padding-top: 12px;
+}
+
+tr.dirty {
+  background: var(--dirty);
+}
+
+.arrow {
+  color: var(--muted);
+  width: 1%;
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+input {
+  width: calc(100% - 16px);
+  max-width: 260px;
+}
+
+.warn {
+  color: var(--warn);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.banner {
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.banner.error {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.banner.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  margin-right: 6px;
+}
+
+.dot.on {
+  background: var(--ok);
+}
+
+.devices {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px 16px;
+}
+
+.devices small {
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.tag {
+  font-size: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-left: 6px;
+  color: var(--muted);
+}
